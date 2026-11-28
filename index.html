@@ -16,12 +16,11 @@
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        
+
         body {
             background-color: var(--bg-dark);
             color: var(--text-main);
-            /* ГЛАВНОЕ: разрешаем скролл, убираем липкость */
-            overflow-y: auto; 
+            overflow-y: auto;
             min-height: 100vh;
         }
 
@@ -49,7 +48,7 @@
         #app-container {
             display: none; padding: 20px; max-width: 500px; margin: 0 auto; width: 100%;
         }
-        
+
         .header { margin-bottom: 25px; }
         h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; }
         .subtitle { color: var(--text-sec); font-size: 0.9rem; }
@@ -66,18 +65,22 @@
         .role-card:active { transform: scale(0.98); background: rgba(255,255,255,0.08); }
         .role-card.selected { border-color: #ff4757; box-shadow: 0 0 15px rgba(255, 71, 87, 0.2); }
 
-        /* --- FORM STYLES (Mimic the screenshot) --- */
+        /* --- FORM --- */
         .form-section { display: none; animation: slideIn 0.4s ease-out; }
         .form-section.active { display: block; }
 
         .section-title {
             font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;
             color: var(--text-sec); margin-bottom: 12px; font-weight: 600;
+            margin-top: 25px;
         }
+        .section-title:first-child { margin-top: 0; }
 
         .input-group { margin-bottom: 15px; }
-        
-        /* Inputs */
+        .input-group label {
+            display: block; margin-bottom: 8px; color: var(--text-sec); font-size: 0.85rem;
+        }
+
         input, textarea {
             width: 100%; padding: 14px;
             background: var(--input-bg); border: 1px solid var(--card-border);
@@ -85,23 +88,13 @@
         }
         input:focus, textarea:focus { border-color: #ff4757; box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.1); }
 
-        /* Add Button */
-        .add-btn {
-            background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
-            color: #ff4757; width: 40px; height: 40px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; cursor: pointer;
-            float: right; margin-top: 8px;
-        }
-        .add-btn:active { background: #ff4757; color: white; }
-
         /* Percentage Block */
         .percent-block {
             background: rgba(255,255,255,0.03); border: 1px solid var(--card-border);
             border-radius: 16px; padding: 20px; text-align: center;
         }
         .percent-val {
-            font-size: 2.5rem; font-weight: 800; color: #ff4757;
-            margin-bottom: 10px;
+            font-size: 2.5rem; font-weight: 800; color: #ff4757; margin-bottom: 10px;
         }
         .percent-desc { color: var(--text-sec); font-size: 0.9rem; margin-bottom: 15px; }
         input[type=range] {
@@ -126,13 +119,20 @@
             background: var(--primary-grad); color: white; box-shadow: 0 0 15px rgba(255, 71, 87, 0.4);
         }
 
-        /* Signature Area */
-        .sig-wrapper {
-            background: rgba(255,255,255,0.03); border: 1px solid var(--card-border);
-            border-radius: 12px; padding: 10px; margin-bottom: 15px;
+        /* --- RESPONSIBILITY CHECK --- */
+        .responsibility-box {
+            background: rgba(255, 71, 87, 0.06); border: 1px solid rgba(255, 71, 87, 0.25);
+            border-radius: 14px; padding: 16px; margin-bottom: 20px;
+            display: flex; align-items: flex-start; gap: 12px; cursor: pointer;
         }
-        canvas { width: 100%; height: 100px; background: white; border-radius: 8px; display: block; margin-top: 10px; }
-        .sig-hint { font-size: 0.8rem; color: var(--text-sec); text-align: center; margin-top: 5px; }
+        .responsibility-box input[type=checkbox] {
+            width: 22px; height: 22px; min-width: 22px; margin-top: 1px;
+            accent-color: #ff4757; cursor: pointer;
+        }
+        .responsibility-box span {
+            color: var(--text-sec); font-size: 0.9rem; line-height: 1.45;
+        }
+        .responsibility-box strong { color: white; }
 
         /* Report Result */
         .report-result {
@@ -187,22 +187,19 @@
         <!-- Форма -->
         <div id="form-pytevod" class="form-section active">
             <div class="section-title">Данные разговора</div>
-            
+
             <div class="input-group">
-                <label style="display:block; margin-bottom:8px; color:var(--text-sec);">Номер БАД</label>
-                <div style="display:flex; gap:10px;">
-                    <input type="text" id="bad-number" placeholder="Введите номер">
-                    <button class="add-btn" onclick="alert('Функция добавления нескольких номеров в разработке')">+</button>
-                </div>
+                <label for="bad-number">Номер БАД</label>
+                <input type="text" id="bad-number" placeholder="Введите номер">
             </div>
 
             <div style="display:flex; gap:10px;">
                 <div class="input-group" style="flex:1;">
-                    <label style="display:block; margin-bottom:8px; color:var(--text-sec);">Время разговора</label>
+                    <label for="call-time">Время разговора</label>
                     <input type="text" id="call-time" placeholder="--:--" maxlength="5" oninput="this.value=this.value.replace(/[^0-9:]/g, '')">
                 </div>
                 <div class="input-group" style="flex:1;">
-                    <label style="display:block; margin-bottom:8px; color:var(--text-sec);">Дата</label>
+                    <label for="report-date">Дата</label>
                     <input type="text" id="report-date" placeholder="00.00.0000" maxlength="10" oninput="this.value=this.value.replace(/[^0-9.]/g, '')">
                 </div>
             </div>
@@ -214,8 +211,8 @@
                 <input type="range" id="knowledge-range" min="1" max="100" value="50">
             </div>
 
-            <div class="input-group">
-                <label style="display:block; margin-bottom:8px; color:var(--text-sec);">Вердикт для комиссии</label>
+            <div class="input-group" style="margin-top:15px;">
+                <label for="verdict-text">Вердикт для комиссии</label>
                 <textarea id="verdict-text" rows="3" placeholder="Напишите свой вердикт касательно данного кандидата..."></textarea>
             </div>
 
@@ -227,17 +224,28 @@
             <input type="hidden" id="final-verdict" value="">
 
             <div class="input-group">
-                <label style="display:block; margin-bottom:8px; color:var(--text-sec);">Пометки (необязательно)</label>
+                <label for="notes">Пометки (необязательно)</label>
                 <textarea id="notes" rows="2" placeholder="Если есть пометки — напишите здесь..."></textarea>
             </div>
 
-            <div class="section-title">Подпись</div>
-            <div class="sig-wrapper">
-                <canvas id="signature-canvas" width="300" height="120"></canvas>
-                <p class="sig-hint">Распишитесь здесь пальцем</p>
+            <!-- Подтверждение ответственности -->
+            <div class="section-title">Подтверждение ответственности</div>
+            <label class="responsibility-box">
+                <input type="checkbox" id="responsibility-check">
+                <span>Я, <strong>KAT-BRELIS</strong>, подтверждаю достоверность указанных данных и несу ответственность за данный отчёт перед комиссией.</span>
+            </label>
+
+            <div class="input-group">
+                <label for="kat-brelis">KAT-BRELIS</label>
+                <input type="text" id="kat-brelis" placeholder="Введите KAT-BRELIS">
             </div>
 
-            <button type="button" class="btn-verdict btn-take" style="width:100%; padding:16px; font-size:1.1rem; margin-top:20px;" onclick="generateReport()">Создать отчет</button>
+            <div class="input-group">
+                <label for="sekret-code">Sekret Code</label>
+                <input type="password" id="sekret-code" placeholder="Введите sekret code" autocomplete="off">
+            </div>
+
+            <button type="button" class="btn-verdict btn-take" style="width:100%; padding:16px; font-size:1.1rem; margin-top:20px; border:none;" onclick="generateReport()">Создать отчет</button>
         </div>
 
         <!-- Результат -->
@@ -245,15 +253,17 @@
             <h2 style="margin-bottom:10px;">Отчет сформирован</h2>
             <p style="color:var(--text-sec); margin-bottom:20px;">Передайте этот номер менеджеру:</p>
             <div class="report-number" id="generated-number">APM-XXXXXXXXX</div>
-            
+
             <div class="report-summary">
+                <p><strong>Номер БАД:</strong> <span id="res-bad"></span></p>
                 <p><strong>Дата:</strong> <span id="res-date"></span></p>
                 <p><strong>Время разговора:</strong> <span id="res-time"></span></p>
                 <p><strong>Усвоение:</strong> <span id="res-percent"></span></p>
                 <p><strong>Вердикт:</strong> <span id="res-verdict"></span></p>
                 <p><strong>Пометки:</strong> <span id="res-notes"></span></p>
+                <p><strong>KAT-BRELIS:</strong> <span id="res-kat"></span></p>
             </div>
-            <button type="button" class="btn-verdict btn-take" style="width:100%" onclick="location.reload()">Новый отчет</button>
+            <button type="button" class="btn-verdict btn-take" style="width:100%; border:none;" onclick="location.reload()">Новый отчет</button>
         </div>
     </div>
 
@@ -264,30 +274,22 @@
             const progress = document.getElementById('progress-fill');
             const splash = document.getElementById('splash-screen');
             const app = document.getElementById('app-container');
-            
-            let loaded = 0;
-            const total = letters.length + 10;
 
             letters.forEach((letter, index) => {
                 setTimeout(() => {
                     letter.style.opacity = '1';
-                    loaded++;
-                    updateProgress(loaded / total * 100);
+                    progress.style.width = ((index + 1) / letters.length * 100) + '%';
                 }, index * 120);
             });
 
             setTimeout(() => {
-                loaded++;
-                updateProgress(100);
+                splash.style.transition = 'opacity 0.5s';
+                splash.style.opacity = '0';
                 setTimeout(() => {
                     splash.style.display = 'none';
                     app.style.display = 'block';
                 }, 500);
-            }, letters.length * 120);
-
-            function updateProgress(val) {
-                progress.style.width = val + '%';
-            }
+            }, letters.length * 120 + 400);
         };
 
         // --- App Logic ---
@@ -297,9 +299,8 @@
 
             if (role === 'PYTEVOD') {
                 document.getElementById('form-pytevod').classList.add('active');
-                initCanvas();
             } else {
-                alert(`Форма для должности \${role} скоро будет доступна!`);
+                alert(`Форма для должности ${role} скоро будет доступна!`);
             }
         }
 
@@ -313,60 +314,33 @@
             document.getElementById('percent-display').innerText = e.target.value + '%';
         });
 
-        // --- Canvas Signature ---
-        function initCanvas() {
-            const canvas = document.getElementById('signature-canvas');
-            const ctx = canvas.getContext('2d');
-            let painting = false;
-
-            function startPosition(e) { 
-                painting = true; 
-                draw(e); 
-            }
-            function endPosition() { 
-                painting = false; 
-                ctx.beginPath(); 
-                signatureData = canvas.toDataURL(); 
-            }
-            function draw(e) {
-                if (!painting) return;
-                ctx.lineWidth = 4;
-                ctx.lineCap = 'round';
-                ctx.strokeStyle = '#000';
-                
-                // Handle both mouse and touch events
-                const rect = canvas.getBoundingClientRect();
-                const x = e.touches ? e.touches.clientX - rect.left : e.offsetX;
-                const y = e.touches ? e.touches.clientY - rect.top : e.offsetY;
-
-                ctx.lineTo(x, y);
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-            }
-
-            canvas.addEventListener('mousedown', startPosition);
-            canvas.addEventListener('mouseup', endPosition);
-            canvas.addEventListener('mousemove', draw);
-            
-            canvas.addEventListener('touchstart', (e) => { startPosition(e); e.preventDefault(); }, {passive: false});
-            canvas.addEventListener('touchend', endPosition);
-            canvas.addEventListener('touchmove', (e) => { draw(e); e.preventDefault(); }, {passive: false});
-        }
-
-        let signatureData = null;
-
         // --- Generate Report ---
         function generateReport() {
-            const badNum = document.getElementById('bad-number').value;
-            const time = document.getElementById('call-time').value;
-            const date = document.getElementById('report-date').value;
+            const badNum = document.getElementById('bad-number').value.trim();
+            const time = document.getElementById('call-time').value.trim();
+            const date = document.getElementById('report-date').value.trim();
             const percent = document.getElementById('knowledge-range').value;
             const verdict = document.getElementById('final-verdict').value;
-            const notes = document.getElementById('notes').value;
+            const notes = document.getElementById('notes').value.trim();
+            const verdictText = document.getElementById('verdict-text').value.trim();
+            const kat = document.getElementById('kat-brelis').value.trim();
+            const sekret = document.getElementById('sekret-code').value.trim();
+            const respChecked = document.getElementById('responsibility-check').checked;
 
-            if (!badNum || !time || !date || !verdict || !signatureData) {
-                alert('Пожалуйста, заполните все поля и поставьте подпись!');
+            if (!badNum || !time || !date || !verdictText || !verdict || !kat || !sekret) {
+                alert('Пожалуйста, заполните все поля!');
+                return;
+            }
+            if (!respChecked) {
+                alert('Подтвердите ответственность — поставьте галочку.');
+                return;
+            }
+            if (!/^\d{2}:\d{2}$/.test(time)) {
+                alert('Время разговора должно быть в формате ЧЧ:ММ');
+                return;
+            }
+            if (!/^\d{2}\.\d{2}\.\d{4}$/.test(date)) {
+                alert('Дата должна быть в формате 00.00.0000');
                 return;
             }
 
@@ -375,16 +349,19 @@
             for (let i = 0; i < 8; i++) part1 += chars.charAt(Math.floor(Math.random() * chars.length));
             let part2 = '';
             for (let i = 0; i < 4; i++) part2 += chars.charAt(Math.floor(Math.random() * chars.length));
-            
-            const timeCode = time.replace(':', ''); 
-            const reportNumber = `APM-${part1}-${part2}-\${timeCode}`;
+
+            // Время разговора зашито в конце номера (ЧЧММ)
+            const timeCode = time.replace(':', '');
+            const reportNumber = `APM-${part1}-${part2}-${timeCode}`;
 
             document.getElementById('generated-number').innerText = reportNumber;
+            document.getElementById('res-bad').innerText = badNum;
             document.getElementById('res-date').innerText = date;
             document.getElementById('res-time').innerText = time;
             document.getElementById('res-percent').innerText = percent + '%';
             document.getElementById('res-verdict').innerText = verdict;
             document.getElementById('res-notes').innerText = notes || 'Нет пометок';
+            document.getElementById('res-kat').innerText = kat;
 
             document.getElementById('form-pytevod').style.display = 'none';
             document.getElementById('report-result').style.display = 'block';
