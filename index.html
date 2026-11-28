@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ALEX PROMO MIR - Отчеты</title>
+    <style>
+        :root {
+            --bg-color: #0f1115;
+            --card-bg: #1f232a;
+            --primary: #ff4757; /* Красный акцент */
+            --secondary: #2ed573; /* Зеленый для "Брать" */
+            --text-main: #ffffff;
+            --text-sec: #a4b0be;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        
+        body { background-color: var(--bg-color); color: var(--text-main); overflow: hidden; }
+
+        /* --- LOADER / SPLASH SCREEN --- */
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center;
+        }
+        .logo-text {
+            font-size: 2.5rem; font-weight: 800; color: transparent;
+            background: linear-gradient(to right, #fff, #ff4757); -webkit-background-clip: text;
+            margin-bottom: 20px; opacity: 0; animation: fadeInDown 1s forwards;
+        }
+        .letter { display: inline-block; }
+        .progress-bar {
+            width: 300px; height: 4px; background: #333; border-radius: 2px; overflow: hidden;
+        }
+        .progress-fill {
+            width: 0%; height: 100%; background: var(--primary); transition: width 0.5s;
+        }
+
+        /* --- MAIN APP --- */
+        #app-container { display: none; padding: 20px; height: 100vh; }
+        .header { margin-bottom: 30px; }
+        h1 { font-size: 1.8rem; margin-bottom: 10px; }
+        p.subtitle { color: var(--text-sec); }
+
+        /* Roles Grid */
+        .roles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px; }
+        .role-card {
+            background: var(--card-bg); padding: 20px; border-radius: 15px;
+            text-align: center; cursor: pointer; transition: transform 0.2s, background 0.2s;
+            border: 1px solid transparent;
+        }
+        .role-card:active { transform: scale(0.98); }
+        .role-card.selected { background: var(--primary); border-color: var(--primary); }
+
+        /* Form Styles */
+        .form-section { display: none; animation: slideIn 0.3s ease-out; }
+        .form-section.active { display: block; }
+        
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; color: var(--text-sec); font-size: 0.9rem; }
+        input, textarea, select {
+            width: 100%; padding: 12px; background: #2d3436; border: 1px solid #333;
+            border-radius: 8px; color: white; font-size: 1rem;
+        }
+        
+        /* Percentage Slider */
+        .percent-container {
+            display: flex; align-items: center; gap: 10px; margin-top: 10px;
+        }
+        .percent-display {
+            width: 50px; text-align: center; background: var(--primary); padding: 5px; border-radius: 4px;
+        }
+        input[type=range] { flex: 1; accent-color: var(--primary); }
+
+        /* Verdict Buttons */
+        .verdict-buttons { display: flex; gap: 10px; margin-bottom: 15px; }
+        .btn-verdict {
+            flex: 1; padding: 12px; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer;
+        }
+        .btn-take { background: var(--secondary); }
+        .btn-reject { background: var(--primary); }
+
+        /* Signature Canvas */
+        .signature-area {
+            background: #2d3436; border-radius: 8px; padding: 10px; margin-bottom: 15px;
+        }
+        canvas { width: 100%; height: 120px; background: white; border-radius: 4px; display: block; margin-top: 10px; }
+        .canvas-controls { display: flex; justify-content: space-between; margin-top: 10px; }
+        .btn-clear { background: #333; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+
+        /* Report Result */
+        .report-result {
+            background: var(--card-bg); padding: 20px; border-radius: 15px; text-align: center;
+            display: none;
+        }
+        .report-number {
+            font-size: 1.5rem; font-weight: bold; color: var(--primary);
+            word-break: break-all; margin: 20px 0;
+        }
+        .report-summary { text-align: left; margin-bottom: 20px; background: #2d3436; padding: 15px; border-radius: 8px; }
+        .report-summary p { margin-bottom: 5px; }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(255, 71, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); } }
+        .pulse { animation: pulse 2s infinite; }
+    </style>
+</head>
+<body>
+
+    <!-- Заставка -->
+    <div id="splash-screen">
+        <div class="logo-text" id="logo-letters">
+            <span class="letter">A</span><span class="letter">L</span><span class="letter">E</span>
+            <span class="letter">X</span>&nbsp;
+            <span class="letter">P</span><span class="letter">R</span><span class="letter">O</span><span class="letter">M</span><span class="letter">O</span>&nbsp;
+            <span class="letter">M</span><span class="letter">I</span><span class="letter">R</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+        </div>
+    </div>
+
+    <!-- Основное приложение -->
+    <div id="app-container">
+        <div class="header">
+            <h1>Подать отчет</h1>
+            <p class="subtitle">Выберите должность для заполнения формы</p>
+        </div>
+
+        <div class="roles-grid">
+            <div class="role-card" onclick="selectRole('MENGET')">MENGET</div>
+            <div class="role-card" onclick="selectRole('FINANSE SPECIAL')">FINANSE SPECIAL</div>
+            <div class="role-card" onclick="selectRole('MASTER SIM')">MASTER SIM</div>
+            <div class="role-card" onclick="selectRole('PYTEVOD')">PYTEVOD</div>
+            <div class="role-card" onclick="selectRole('NLG BYXALTER')">NLG BYXALTER</div>
+            <div class="role-card" onclick="selectRole('VIGRYZ SPECIAL')">VIGRYZ SPECIAL</div>
+        </div>
+
+        <!-- Форма для PYTEVOD -->
+        <div id="form-pytevod" class="form-section">
+            <h2 style="margin-bottom: 20px;">Форма отчета: PYTEVOD</h2>
+            
+            <div class="form-group">
+                <label>Укажите NOMER BAD +</label>
+                <input type="text" id="bad-number" placeholder="Например: BAD-12345">
+            </div>
+
+            <div class="form-group">
+                <label>ВРЕМЯ РАЗГОВОРА</label>
+                <input type="text" id="call-time" placeholder="ЧЧ:ММ" maxlength="5" oninput="this.value = this.value.replace(/[^0-9:]/g, '')">
+            </div>
+
+            <div class="form-group">
+                <label>ДАТА</label>
+                <input type="text" id="report-date" placeholder="ДД.ММ.ГГГГ" maxlength="10" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+            </div>
+
+            <div class="form-group">
+                <label>Как кандидат усвоил материал (1-100%)</label>
+                <div class="percent-container">
+                    <div class="percent-display" id="percent-display">50%</div>
+                    <input type="range" id="knowledge-range" min="1" max="100" value="50">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Напишите свой вердикт касательно данного кандидата для нашей комиссии</label>
+                <textarea id="verdict-text" rows="3" placeholder="Краткое описание..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Стоит брать или нет?</label>
+                <div class="verdict-buttons">
+                    <button type="button" class="btn-verdict btn-take" onclick="setVerdict('Брать')">Брать</button>
+                    <button type="button" class="btn-verdict btn-reject" onclick="setVerdict('Не брать')">Не брать</button>
+                </div>
+                <input type="hidden" id="final-verdict" value="">
+            </div>
+
+            <div class="form-group">
+                <label>Пометки (если таковые есть)</label>
+                <textarea id="notes" rows="2" placeholder="Доп. информация..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Подпись (проведите пальцем)</label>
+                <div class="signature-area">
+                    <canvas id="signature-canvas" width="300" height="120"></canvas>
+                    <div class="canvas-controls">
+                        <button type="button" class="btn-clear" onclick="clearSignature()">Очистить</button>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="btn-verdict btn-take" style="width: 100%; padding: 15px; font-size: 1.1rem;" onclick="generateReport()">Создать отчет</button>
+        </div>
+
+        <!-- Результат отчета -->
+        <div id="report-result" class="report-result">
+            <h2>Отчет сформирован</h2>
+            <p style="color: var(--text-sec); margin-bottom: 20px;">Передайте этот номер менеджеру:</p>
+            <div class="report-number" id="generated-number">APM-XXXXXXXXX</div>
+            
+            <div class="report-summary">
+                <p><strong>Дата:</strong> <span id="res-date"></span></p>
+                <p><strong>Время разговора:</strong> <span id="res-time"></span></p>
+                <p><strong>Усвоение:</strong> <span id="res-percent"></span></p>
+                <p><strong>Вердикт:</strong> <span id="res-verdict"></span></p>
+                <p><strong>Пометки:</strong> <span id="res-notes"></span></p>
+            </div>
+            <button type="button" class="btn-verdict btn-take" style="width: 100%" onclick="location.reload()">Новый отчет</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Логика Заставки ---
+        window.onload = function() {
+            const letters = document.querySelectorAll('.letter');
+            const progress = document.getElementById('progress-fill');
+            const splash = document.getElementById('splash-screen');
+            const app = document.getElementById('app-container');
+            
+            let loaded = 0;
+            const total = letters.length + 10; // Буквы + доп загрузка
+
+            letters.forEach((letter, index) => {
+                setTimeout(() => {
+                    letter.style.opacity = '1';
+                    loaded++;
+                    updateProgress(loaded / total * 100);
+                }, index * 150);
+            });
+
+            setTimeout(() => {
+                loaded++;
+                updateProgress(100);
+                setTimeout(() => {
+                    splash.style.display = 'none';
+                    app.style.display = 'block';
+                }, 500);
+            }, letters.length * 150);
+
+            function updateProgress(val) {
+                progress.style.width = val + '%';
+            }
+        };
+
+        // --- Логика Приложения ---
+        let currentRole = null;
+        let signatureData = null;
+
+        function selectRole(role) {
+            currentRole = role;
+            document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+            event.target.classList.add('selected');
+
+            // Показываем форму только для PYTEVOD, остальные заглушка
+            if (role === 'PYTEVOD') {
+                document.getElementById('form-pytevod').classList.add('active');
+                initCanvas();
+            } else {
+                alert(`Форма для должности \${role} скоро будет доступна!`);
+            }
+        }
+
+        function setVerdict(val) {
+            document.getElementById('final-verdict').value = val;
+            document.querySelectorAll('.btn-verdict').forEach(b => b.style.border = 'none');
+            event.target.style.border = '2px solid white';
+        }
+
+        // Обновление процента в реальном времени
+        document.getElementById('knowledge-range').addEventListener('input', (e) => {
+            document.getElementById('percent-display').innerText = e.target.value + '%';
+        });
+
+        // --- Подпись Canvas ---
+        function initCanvas() {
+            const canvas = document.getElementById('signature-canvas');
+            const ctx = canvas.getContext('2d');
+            let painting = false;
+
+            function startPosition(e) { painting = true; draw(e); }
+            function endPosition() { painting = false; ctx.beginPath(); 
+                // Сохраняем данные как imageData или просто флаг, что подписано
+                signatureData = canvas.toDataURL(); 
+            }
+            function draw(e) {
+                if (!painting) return;
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = '#000';
+                ctx.lineTo(e.offsetX, e.offsetY);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(e.offsetX, e.offsetY);
+            }
+
+            canvas.addEventListener('mousedown', startPosition);
+            canvas.addEventListener('mouseup', endPosition);
+            canvas.addEventListener('mousemove', draw);
+            
+            // Поддержка тачскрина
+            canvas.addEventListener('touchstart', (e) => { startPosition(e.touches); });
+            canvas.addEventListener('touchend', endPosition);
+            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e.touches); });
+        }
+
+        function clearSignature() {
+            const canvas = document.getElementById('signature-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            signatureData = null;
+        }
+
+        // --- Генерация Отчета ---
+        function generateReport() {
+            const badNum = document.getElementById('bad-number').value;
+            const time = document.getElementById('call-time').value;
+            const date = document.getElementById('report-date').value;
+            const percent = document.getElementById('knowledge-range').value;
+            const verdict = document.getElementById('final-verdict').value;
+            const notes = document.getElementById('notes').value;
+
+            if (!badNum || !time || !date || !verdict || !signatureData) {
+                alert('Пожалуйста, заполните все поля и поставьте подпись!');
+                return;
+            }
+
+            // Генерация номера: APM- + 8 случайных символов + - + 4 случайных символа
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let part1 = '';
+            for (let i = 0; i < 8; i++) part1 += chars.charAt(Math.floor(Math.random() * chars.length));
+            let part2 = '';
+            for (let i = 0; i < 4; i++) part2 += chars.charAt(Math.floor(Math.random() * chars.length));
+            
+            // Время разговора зашито в конце номера (ЧЧММ)
+            const timeCode = time.replace(':', ''); 
+            const reportNumber = `APM-${part1}-${part2}-\${timeCode}`;
+
+            // Вывод результата
+            document.getElementById('generated-number').innerText = reportNumber;
+            document.getElementById('res-date').innerText = date;
+            document.getElementById('res-time').innerText = time;
+            document.getElementById('res-percent').innerText = percent + '%';
+            document.getElementById('res-verdict').innerText = verdict;
+            document.getElementById('res-notes').innerText = notes || 'Нет пометок';
+
+            document.getElementById('form-pytevod').style.display = 'none';
+            document.getElementById('report-result').style.display = 'block';
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
