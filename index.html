@@ -6,111 +6,151 @@
     <title>ALEX PROMO MIR - Отчеты</title>
     <style>
         :root {
-            --bg-color: #0f1115;
-            --card-bg: #1f232a;
-            --primary: #ff4757; /* Красный акцент */
-            --secondary: #2ed573; /* Зеленый для "Брать" */
+            --bg-dark: #0b0c15;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --primary-grad: linear-gradient(90deg, #ff4757 0%, #ff6b81 100%);
             --text-main: #ffffff;
             --text-sec: #a4b0be;
+            --input-bg: rgba(255, 255, 255, 0.05);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
         
-        body { background-color: var(--bg-color); color: var(--text-main); overflow: hidden; }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            /* ГЛАВНОЕ: разрешаем скролл, убираем липкость */
+            overflow-y: auto; 
+            min-height: 100vh;
+        }
 
-        /* --- LOADER / SPLASH SCREEN --- */
+        /* --- SPLASH SCREEN --- */
         #splash-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: var(--bg-color); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            background: var(--bg-dark); z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
         }
         .logo-text {
-            font-size: 2.5rem; font-weight: 800; color: transparent;
+            font-size: 2.2rem; font-weight: 800; color: transparent;
             background: linear-gradient(to right, #fff, #ff4757); -webkit-background-clip: text;
-            margin-bottom: 20px; opacity: 0; animation: fadeInDown 1s forwards;
+            margin-bottom: 30px; opacity: 0; animation: fadeInDown 1s forwards;
         }
         .letter { display: inline-block; }
-        .progress-bar {
-            width: 300px; height: 4px; background: #333; border-radius: 2px; overflow: hidden;
+        .progress-container {
+            width: 300px; height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px;
         }
         .progress-fill {
-            width: 0%; height: 100%; background: var(--primary); transition: width 0.5s;
+            width: 0%; height: 100%; background: var(--primary-grad);
+            transition: width 0.3s ease-out; border-radius: 2px;
         }
 
-        /* --- MAIN APP --- */
-        #app-container { display: none; padding: 20px; height: 100vh; }
-        .header { margin-bottom: 30px; }
-        h1 { font-size: 1.8rem; margin-bottom: 10px; }
-        p.subtitle { color: var(--text-sec); }
+        /* --- APP CONTAINER --- */
+        #app-container {
+            display: none; padding: 20px; max-width: 500px; margin: 0 auto; width: 100%;
+        }
+        
+        .header { margin-bottom: 25px; }
+        h1 { font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; }
+        .subtitle { color: var(--text-sec); font-size: 0.9rem; }
 
-        /* Roles Grid */
-        .roles-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 30px; }
+        /* --- ROLES GRID --- */
+        .roles-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 30px;
+        }
         .role-card {
-            background: var(--card-bg); padding: 20px; border-radius: 15px;
-            text-align: center; cursor: pointer; transition: transform 0.2s, background 0.2s;
-            border: 1px solid transparent;
+            background: var(--card-bg); border: 1px solid var(--card-border);
+            padding: 18px; border-radius: 16px; text-align: center;
+            cursor: pointer; transition: all 0.2s; color: var(--text-main);
         }
-        .role-card:active { transform: scale(0.98); }
-        .role-card.selected { background: var(--primary); border-color: var(--primary); }
+        .role-card:active { transform: scale(0.98); background: rgba(255,255,255,0.08); }
+        .role-card.selected { border-color: #ff4757; box-shadow: 0 0 15px rgba(255, 71, 87, 0.2); }
 
-        /* Form Styles */
-        .form-section { display: none; animation: slideIn 0.3s ease-out; }
+        /* --- FORM STYLES (Mimic the screenshot) --- */
+        .form-section { display: none; animation: slideIn 0.4s ease-out; }
         .form-section.active { display: block; }
+
+        .section-title {
+            font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;
+            color: var(--text-sec); margin-bottom: 12px; font-weight: 600;
+        }
+
+        .input-group { margin-bottom: 15px; }
         
-        .form-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; color: var(--text-sec); font-size: 0.9rem; }
-        input, textarea, select {
-            width: 100%; padding: 12px; background: #2d3436; border: 1px solid #333;
-            border-radius: 8px; color: white; font-size: 1rem;
+        /* Inputs */
+        input, textarea {
+            width: 100%; padding: 14px;
+            background: var(--input-bg); border: 1px solid var(--card-border);
+            border-radius: 12px; color: white; font-size: 1rem; outline: none;
         }
-        
-        /* Percentage Slider */
-        .percent-container {
-            display: flex; align-items: center; gap: 10px; margin-top: 10px;
+        input:focus, textarea:focus { border-color: #ff4757; box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.1); }
+
+        /* Add Button */
+        .add-btn {
+            background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
+            color: #ff4757; width: 40px; height: 40px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; cursor: pointer;
+            float: right; margin-top: 8px;
         }
-        .percent-display {
-            width: 50px; text-align: center; background: var(--primary); padding: 5px; border-radius: 4px;
+        .add-btn:active { background: #ff4757; color: white; }
+
+        /* Percentage Block */
+        .percent-block {
+            background: rgba(255,255,255,0.03); border: 1px solid var(--card-border);
+            border-radius: 16px; padding: 20px; text-align: center;
         }
-        input[type=range] { flex: 1; accent-color: var(--primary); }
+        .percent-val {
+            font-size: 2.5rem; font-weight: 800; color: #ff4757;
+            margin-bottom: 10px;
+        }
+        .percent-desc { color: var(--text-sec); font-size: 0.9rem; margin-bottom: 15px; }
+        input[type=range] {
+            width: 100%; accent-color: #ff4757; -webkit-appearance: none;
+            height: 6px; border-radius: 3px; background: rgba(255,255,255,0.1);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 24px; height: 24px;
+            background: white; border-radius: 50%; cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
 
         /* Verdict Buttons */
-        .verdict-buttons { display: flex; gap: 10px; margin-bottom: 15px; }
+        .verdict-row { display: flex; gap: 10px; margin-bottom: 15px; }
         .btn-verdict {
-            flex: 1; padding: 12px; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer;
+            flex: 1; padding: 14px; border: none; border-radius: 12px;
+            color: white; font-weight: 600; cursor: pointer; font-size: 1rem;
         }
-        .btn-take { background: var(--secondary); }
-        .btn-reject { background: var(--primary); }
+        .btn-take { background: rgba(46, 213, 115, 0.15); color: #2ed573; border: 1px solid rgba(46, 213, 115, 0.3); }
+        .btn-reject { background: rgba(255, 71, 87, 0.15); color: #ff4757; border: 1px solid rgba(255, 71, 87, 0.3); }
+        .btn-verdict.active {
+            background: var(--primary-grad); color: white; box-shadow: 0 0 15px rgba(255, 71, 87, 0.4);
+        }
 
-        /* Signature Canvas */
-        .signature-area {
-            background: #2d3436; border-radius: 8px; padding: 10px; margin-bottom: 15px;
+        /* Signature Area */
+        .sig-wrapper {
+            background: rgba(255,255,255,0.03); border: 1px solid var(--card-border);
+            border-radius: 12px; padding: 10px; margin-bottom: 15px;
         }
-        canvas { width: 100%; height: 120px; background: white; border-radius: 4px; display: block; margin-top: 10px; }
-        .canvas-controls { display: flex; justify-content: space-between; margin-top: 10px; }
-        .btn-clear { background: #333; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; }
+        canvas { width: 100%; height: 100px; background: white; border-radius: 8px; display: block; margin-top: 10px; }
+        .sig-hint { font-size: 0.8rem; color: var(--text-sec); text-align: center; margin-top: 5px; }
 
         /* Report Result */
         .report-result {
-            background: var(--card-bg); padding: 20px; border-radius: 15px; text-align: center;
+            background: rgba(255,255,255,0.03); border: 1px solid var(--card-border);
+            padding: 25px; border-radius: 16px; text-align: center;
             display: none;
         }
         .report-number {
-            font-size: 1.5rem; font-weight: bold; color: var(--primary);
-            word-break: break-all; margin: 20px 0;
+            font-size: 1.4rem; font-weight: 800; color: #ff4757;
+            word-break: break-all; margin: 20px 0; letter-spacing: 1px;
         }
-        .report-summary { text-align: left; margin-bottom: 20px; background: #2d3436; padding: 15px; border-radius: 8px; }
-        .report-summary p { margin-bottom: 5px; }
+        .report-summary { text-align: left; margin-bottom: 20px; }
+        .report-summary p { margin-bottom: 8px; color: var(--text-sec); }
+        .report-summary strong { color: white; }
 
         /* Animations */
-        @keyframes fadeInDown {
-            from { opacity: 0; transform: translateY(-20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4); } 70% { box-shadow: 0 0 0 10px rgba(255, 71, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); } }
-        .pulse { animation: pulse 2s infinite; }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
@@ -123,90 +163,87 @@
             <span class="letter">P</span><span class="letter">R</span><span class="letter">O</span><span class="letter">M</span><span class="letter">O</span>&nbsp;
             <span class="letter">M</span><span class="letter">I</span><span class="letter">R</span>
         </div>
-        <div class="progress-bar">
+        <div class="progress-container">
             <div class="progress-fill" id="progress-fill"></div>
         </div>
     </div>
 
-    <!-- Основное приложение -->
+    <!-- Приложение -->
     <div id="app-container">
         <div class="header">
-            <h1>Подать отчет</h1>
-            <p class="subtitle">Выберите должность для заполнения формы</p>
+            <h1>Отчёт PYTEVOD</h1>
+            <p class="subtitle">Данные о разговоре и оценка кандидата</p>
         </div>
 
         <div class="roles-grid">
             <div class="role-card" onclick="selectRole('MENGET')">MENGET</div>
             <div class="role-card" onclick="selectRole('FINANSE SPECIAL')">FINANSE SPECIAL</div>
             <div class="role-card" onclick="selectRole('MASTER SIM')">MASTER SIM</div>
-            <div class="role-card" onclick="selectRole('PYTEVOD')">PYTEVOD</div>
+            <div class="role-card selected" onclick="selectRole('PYTEVOD')">PYTEVOD</div>
             <div class="role-card" onclick="selectRole('NLG BYXALTER')">NLG BYXALTER</div>
             <div class="role-card" onclick="selectRole('VIGRYZ SPECIAL')">VIGRYZ SPECIAL</div>
         </div>
 
-        <!-- Форма для PYTEVOD -->
-        <div id="form-pytevod" class="form-section">
-            <h2 style="margin-bottom: 20px;">Форма отчета: PYTEVOD</h2>
+        <!-- Форма -->
+        <div id="form-pytevod" class="form-section active">
+            <div class="section-title">Данные разговора</div>
             
-            <div class="form-group">
-                <label>Укажите NOMER BAD +</label>
-                <input type="text" id="bad-number" placeholder="Например: BAD-12345">
-            </div>
-
-            <div class="form-group">
-                <label>ВРЕМЯ РАЗГОВОРА</label>
-                <input type="text" id="call-time" placeholder="ЧЧ:ММ" maxlength="5" oninput="this.value = this.value.replace(/[^0-9:]/g, '')">
-            </div>
-
-            <div class="form-group">
-                <label>ДАТА</label>
-                <input type="text" id="report-date" placeholder="ДД.ММ.ГГГГ" maxlength="10" oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
-            </div>
-
-            <div class="form-group">
-                <label>Как кандидат усвоил материал (1-100%)</label>
-                <div class="percent-container">
-                    <div class="percent-display" id="percent-display">50%</div>
-                    <input type="range" id="knowledge-range" min="1" max="100" value="50">
+            <div class="input-group">
+                <label style="display:block; margin-bottom:8px; color:var(--text-sec);">Номер БАД</label>
+                <div style="display:flex; gap:10px;">
+                    <input type="text" id="bad-number" placeholder="Введите номер">
+                    <button class="add-btn" onclick="alert('Функция добавления нескольких номеров в разработке')">+</button>
                 </div>
             </div>
 
-            <div class="form-group">
-                <label>Напишите свой вердикт касательно данного кандидата для нашей комиссии</label>
-                <textarea id="verdict-text" rows="3" placeholder="Краткое описание..."></textarea>
-            </div>
-
-            <div class="form-group">
-                <label>Стоит брать или нет?</label>
-                <div class="verdict-buttons">
-                    <button type="button" class="btn-verdict btn-take" onclick="setVerdict('Брать')">Брать</button>
-                    <button type="button" class="btn-verdict btn-reject" onclick="setVerdict('Не брать')">Не брать</button>
+            <div style="display:flex; gap:10px;">
+                <div class="input-group" style="flex:1;">
+                    <label style="display:block; margin-bottom:8px; color:var(--text-sec);">Время разговора</label>
+                    <input type="text" id="call-time" placeholder="--:--" maxlength="5" oninput="this.value=this.value.replace(/[^0-9:]/g, '')">
                 </div>
-                <input type="hidden" id="final-verdict" value="">
-            </div>
-
-            <div class="form-group">
-                <label>Пометки (если таковые есть)</label>
-                <textarea id="notes" rows="2" placeholder="Доп. информация..."></textarea>
-            </div>
-
-            <div class="form-group">
-                <label>Подпись (проведите пальцем)</label>
-                <div class="signature-area">
-                    <canvas id="signature-canvas" width="300" height="120"></canvas>
-                    <div class="canvas-controls">
-                        <button type="button" class="btn-clear" onclick="clearSignature()">Очистить</button>
-                    </div>
+                <div class="input-group" style="flex:1;">
+                    <label style="display:block; margin-bottom:8px; color:var(--text-sec);">Дата</label>
+                    <input type="text" id="report-date" placeholder="00.00.0000" maxlength="10" oninput="this.value=this.value.replace(/[^0-9.]/g, '')">
                 </div>
             </div>
 
-            <button type="button" class="btn-verdict btn-take" style="width: 100%; padding: 15px; font-size: 1.1rem;" onclick="generateReport()">Создать отчет</button>
+            <div class="section-title">Оценка кандидата</div>
+            <div class="percent-block">
+                <div class="percent-val" id="percent-display">50%</div>
+                <div class="percent-desc">Как кандидат усвоил материал, данный вами</div>
+                <input type="range" id="knowledge-range" min="1" max="100" value="50">
+            </div>
+
+            <div class="input-group">
+                <label style="display:block; margin-bottom:8px; color:var(--text-sec);">Вердикт для комиссии</label>
+                <textarea id="verdict-text" rows="3" placeholder="Напишите свой вердикт касательно данного кандидата..."></textarea>
+            </div>
+
+            <div class="section-title">Мнение — брать или нет</div>
+            <div class="verdict-row">
+                <button type="button" class="btn-verdict btn-take" id="btn-take" onclick="setVerdict('Брать')">✓ Брать</button>
+                <button type="button" class="btn-verdict btn-reject" id="btn-reject" onclick="setVerdict('Не брать')">✗ Не брать</button>
+            </div>
+            <input type="hidden" id="final-verdict" value="">
+
+            <div class="input-group">
+                <label style="display:block; margin-bottom:8px; color:var(--text-sec);">Пометки (необязательно)</label>
+                <textarea id="notes" rows="2" placeholder="Если есть пометки — напишите здесь..."></textarea>
+            </div>
+
+            <div class="section-title">Подпись</div>
+            <div class="sig-wrapper">
+                <canvas id="signature-canvas" width="300" height="120"></canvas>
+                <p class="sig-hint">Распишитесь здесь пальцем</p>
+            </div>
+
+            <button type="button" class="btn-verdict btn-take" style="width:100%; padding:16px; font-size:1.1rem; margin-top:20px;" onclick="generateReport()">Создать отчет</button>
         </div>
 
-        <!-- Результат отчета -->
+        <!-- Результат -->
         <div id="report-result" class="report-result">
-            <h2>Отчет сформирован</h2>
-            <p style="color: var(--text-sec); margin-bottom: 20px;">Передайте этот номер менеджеру:</p>
+            <h2 style="margin-bottom:10px;">Отчет сформирован</h2>
+            <p style="color:var(--text-sec); margin-bottom:20px;">Передайте этот номер менеджеру:</p>
             <div class="report-number" id="generated-number">APM-XXXXXXXXX</div>
             
             <div class="report-summary">
@@ -216,12 +253,12 @@
                 <p><strong>Вердикт:</strong> <span id="res-verdict"></span></p>
                 <p><strong>Пометки:</strong> <span id="res-notes"></span></p>
             </div>
-            <button type="button" class="btn-verdict btn-take" style="width: 100%" onclick="location.reload()">Новый отчет</button>
+            <button type="button" class="btn-verdict btn-take" style="width:100%" onclick="location.reload()">Новый отчет</button>
         </div>
     </div>
 
     <script>
-        // --- Логика Заставки ---
+        // --- Splash Logic ---
         window.onload = function() {
             const letters = document.querySelectorAll('.letter');
             const progress = document.getElementById('progress-fill');
@@ -229,14 +266,14 @@
             const app = document.getElementById('app-container');
             
             let loaded = 0;
-            const total = letters.length + 10; // Буквы + доп загрузка
+            const total = letters.length + 10;
 
             letters.forEach((letter, index) => {
                 setTimeout(() => {
                     letter.style.opacity = '1';
                     loaded++;
                     updateProgress(loaded / total * 100);
-                }, index * 150);
+                }, index * 120);
             });
 
             setTimeout(() => {
@@ -246,23 +283,18 @@
                     splash.style.display = 'none';
                     app.style.display = 'block';
                 }, 500);
-            }, letters.length * 150);
+            }, letters.length * 120);
 
             function updateProgress(val) {
                 progress.style.width = val + '%';
             }
         };
 
-        // --- Логика Приложения ---
-        let currentRole = null;
-        let signatureData = null;
-
+        // --- App Logic ---
         function selectRole(role) {
-            currentRole = role;
             document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
             event.target.classList.add('selected');
 
-            // Показываем форму только для PYTEVOD, остальные заглушка
             if (role === 'PYTEVOD') {
                 document.getElementById('form-pytevod').classList.add('active');
                 initCanvas();
@@ -273,55 +305,58 @@
 
         function setVerdict(val) {
             document.getElementById('final-verdict').value = val;
-            document.querySelectorAll('.btn-verdict').forEach(b => b.style.border = 'none');
-            event.target.style.border = '2px solid white';
+            document.querySelectorAll('.btn-verdict').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
         }
 
-        // Обновление процента в реальном времени
         document.getElementById('knowledge-range').addEventListener('input', (e) => {
             document.getElementById('percent-display').innerText = e.target.value + '%';
         });
 
-        // --- Подпись Canvas ---
+        // --- Canvas Signature ---
         function initCanvas() {
             const canvas = document.getElementById('signature-canvas');
             const ctx = canvas.getContext('2d');
             let painting = false;
 
-            function startPosition(e) { painting = true; draw(e); }
-            function endPosition() { painting = false; ctx.beginPath(); 
-                // Сохраняем данные как imageData или просто флаг, что подписано
+            function startPosition(e) { 
+                painting = true; 
+                draw(e); 
+            }
+            function endPosition() { 
+                painting = false; 
+                ctx.beginPath(); 
                 signatureData = canvas.toDataURL(); 
             }
             function draw(e) {
                 if (!painting) return;
-                ctx.lineWidth = 5;
+                ctx.lineWidth = 4;
                 ctx.lineCap = 'round';
                 ctx.strokeStyle = '#000';
-                ctx.lineTo(e.offsetX, e.offsetY);
+                
+                // Handle both mouse and touch events
+                const rect = canvas.getBoundingClientRect();
+                const x = e.touches ? e.touches.clientX - rect.left : e.offsetX;
+                const y = e.touches ? e.touches.clientY - rect.top : e.offsetY;
+
+                ctx.lineTo(x, y);
                 ctx.stroke();
                 ctx.beginPath();
-                ctx.moveTo(e.offsetX, e.offsetY);
+                ctx.moveTo(x, y);
             }
 
             canvas.addEventListener('mousedown', startPosition);
             canvas.addEventListener('mouseup', endPosition);
             canvas.addEventListener('mousemove', draw);
             
-            // Поддержка тачскрина
-            canvas.addEventListener('touchstart', (e) => { startPosition(e.touches); });
+            canvas.addEventListener('touchstart', (e) => { startPosition(e); e.preventDefault(); }, {passive: false});
             canvas.addEventListener('touchend', endPosition);
-            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e.touches); });
+            canvas.addEventListener('touchmove', (e) => { draw(e); e.preventDefault(); }, {passive: false});
         }
 
-        function clearSignature() {
-            const canvas = document.getElementById('signature-canvas');
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            signatureData = null;
-        }
+        let signatureData = null;
 
-        // --- Генерация Отчета ---
+        // --- Generate Report ---
         function generateReport() {
             const badNum = document.getElementById('bad-number').value;
             const time = document.getElementById('call-time').value;
@@ -335,18 +370,15 @@
                 return;
             }
 
-            // Генерация номера: APM- + 8 случайных символов + - + 4 случайных символа
             const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
             let part1 = '';
             for (let i = 0; i < 8; i++) part1 += chars.charAt(Math.floor(Math.random() * chars.length));
             let part2 = '';
             for (let i = 0; i < 4; i++) part2 += chars.charAt(Math.floor(Math.random() * chars.length));
             
-            // Время разговора зашито в конце номера (ЧЧММ)
             const timeCode = time.replace(':', ''); 
             const reportNumber = `APM-${part1}-${part2}-\${timeCode}`;
 
-            // Вывод результата
             document.getElementById('generated-number').innerText = reportNumber;
             document.getElementById('res-date').innerText = date;
             document.getElementById('res-time').innerText = time;
